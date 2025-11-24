@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulseGuard - Subscription Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>PulseGuard</h1>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <span class="icon">■</span> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-view="calendar">
+                    <span class="icon">■</span> Calendar
+                </a>
+                <a href="#" class="nav-item" data-view="subscriptions">
+                    <span class="icon">■</span> Subscriptions
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">■</span> Analytics
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="icon">■</span> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="monthly-total">
+                    <p>Monthly Total</p>
+                    <h2>$487.94</h2>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h2 id="view-title">Dashboard Overview</h2>
+                </div>
+                <div class="header-right">
+                    <button class="btn-primary">+ Add Subscription</button>
+                    <div class="user-avatar">JD</div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p class="stat-label">Entertainment</p>
+                            <h3 class="stat-value">$64.97</h3>
+                            <span class="stat-count">4 services</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p class="stat-label">Home Services</p>
+                            <h3 class="stat-value">$189.00</h3>
+                            <span class="stat-count">3 services</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p class="stat-label">Utilities</p>
+                            <h3 class="stat-value">$143.99</h3>
+                            <span class="stat-count">2 services</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <p class="stat-label">Other</p>
+                            <h3 class="stat-value">$89.98</h3>
+                            <span class="stat-count">3 services</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upcoming-payments">
+                    <h3>Upcoming Payments</h3>
+                    <div class="payment-list">
+                        <div class="payment-item">
+                            <div class="payment-category entertainment"></div>
+                            <div class="payment-details">
+                                <h4>Netflix Premium</h4>
+                                <p>Due in 3 days • Nov 27, 2025</p>
+                            </div>
+                            <div class="payment-amount">$22.99</div>
+                        </div>
+                        <div class="payment-item">
+                            <div class="payment-category home"></div>
+                            <div class="payment-details">
+                                <h4>Home Security Pro</h4>
+                                <p>Due in 5 days • Nov 29, 2025</p>
+                            </div>
+                            <div class="payment-amount">$49.00</div>
+                        </div>
+                        <div class="payment-item">
+                            <div class="payment-category utilities"></div>
+                            <div class="payment-details">
+                                <h4>City Power & Light</h4>
+                                <p>Due in 6 days • Nov 30, 2025</p>
+                            </div>
+                            <div class="payment-amount">$87.50</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar View -->
+            <div id="calendar-view" class="view">
+                <div class="calendar-header">
+                    <button class="calendar-nav" id="prev-month">❮</button>
+                    <h3 id="current-month">November 2025</h3>
+                    <button class="calendar-nav" id="next-month">❯</button>
+                </div>
+                <div class="calendar">
+                    <div class="calendar-weekdays">
+                        <div class="weekday">Sun</div>
+                        <div class="weekday">Mon</div>
+                        <div class="weekday">Tue</div>
+                        <div class="weekday">Wed</div>
+                        <div class="weekday">Thu</div>
+                        <div class="weekday">Fri</div>
+                        <div class="weekday">Sat</div>
+                    </div>
+                    <div class="calendar-days" id="calendar-days">
+                        <!-- Days will be generated by JavaScript -->
+                    </div>
+                </div>
+                <div class="calendar-legend">
+                    <h4>Payment Categories</h4>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="legend-dot entertainment"></span>
+                            <span>Entertainment</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot home"></span>
+                            <span>Home Services</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot utilities"></span>
+                            <span>Utilities</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot other"></span>
+                            <span>Other</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subscriptions View -->
+            <div id="subscriptions-view" class="view">
+                <div class="subscriptions-list">
+                    <div class="category-section">
+                        <h3>Entertainment</h3>
+                        <div class="subscription-cards">
+                            <div class="subscription-card entertainment">
+                                <div class="subscription-header">
+                                    <h4>Netflix Premium</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$22.99/month</p>
+                                <p class="subscription-next">Next payment: Nov 27, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card entertainment">
+                                <div class="subscription-header">
+                                    <h4>Spotify Premium</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$10.99/month</p>
+                                <p class="subscription-next">Next payment: Dec 15, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card entertainment">
+                                <div class="subscription-header">
+                                    <h4>Disney+ Bundle</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$19.99/month</p>
+                                <p class="subscription-next">Next payment: Dec 5, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card entertainment">
+                                <div class="subscription-header">
+                                    <h4>YouTube Premium</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$11.00/month</p>
+                                <p class="subscription-next">Next payment: Dec 20, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-section">
+                        <h3>Home Services</h3>
+                        <div class="subscription-cards">
+                            <div class="subscription-card home">
+                                <div class="subscription-header">
+                                    <h4>Home Security Pro</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$49.00/month</p>
+                                <p class="subscription-next">Next payment: Nov 29, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card home">
+                                <div class="subscription-header">
+                                    <h4>LawnCare Monthly</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$85.00/month</p>
+                                <p class="subscription-next">Next payment: Dec 1, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card home">
+                                <div class="subscription-header">
+                                    <h4>CleanHome Service</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$55.00/month</p>
+                                <p class="subscription-next">Next payment: Dec 10, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-section">
+                        <h3>Utilities</h3>
+                        <div class="subscription-cards">
+                            <div class="subscription-card utilities">
+                                <div class="subscription-header">
+                                    <h4>City Power & Light</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$87.50/month</p>
+                                <p class="subscription-next">Next payment: Nov 30, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card utilities">
+                                <div class="subscription-header">
+                                    <h4>Metro Internet</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$56.49/month</p>
+                                <p class="subscription-next">Next payment: Dec 8, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-section">
+                        <h3>Other</h3>
+                        <div class="subscription-cards">
+                            <div class="subscription-card other">
+                                <div class="subscription-header">
+                                    <h4>FitnessPro Membership</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$39.99/month</p>
+                                <p class="subscription-next">Next payment: Dec 3, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card other">
+                                <div class="subscription-header">
+                                    <h4>CloudStorage Plus</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$9.99/month</p>
+                                <p class="subscription-next">Next payment: Dec 12, 2025</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                            <div class="subscription-card other">
+                                <div class="subscription-header">
+                                    <h4>VPN SecureNet</h4>
+                                    <span class="badge active">Active</span>
+                                </div>
+                                <p class="subscription-price">$40.00/year</p>
+                                <p class="subscription-next">Next payment: Mar 15, 2026</p>
+                                <div class="subscription-actions">
+                                    <button class="btn-secondary">Edit</button>
+                                    <button class="btn-danger">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for payment details -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Payment Details</h3>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Payment details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

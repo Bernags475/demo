@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String    @id @default(uuid())
+  email                String    @unique
+  passwordHash         String    @map("password_hash")
+  firstName            String?   @map("first_name") @db.VarChar(100)
+  lastName             String?   @map("last_name") @db.VarChar(100)
+  emailVerified        Boolean   @default(false) @map("email_verified")
+  phoneNumber          String?   @map("phone_number") @db.VarChar(20)
+  phoneVerified        Boolean   @default(false) @map("phone_verified")
+  timezone             String    @default("UTC") @db.VarChar(50)
+  language             String    @default("en") @db.VarChar(10)
+  subscriptionTier     String    @default("free") @map("subscription_tier") @db.VarChar(20)
+  subscriptionStatus   String    @default("active") @map("subscription_status") @db.VarChar(20)
+  subscriptionStartDate DateTime? @map("subscription_start_date")
+  subscriptionEndDate  DateTime? @map("subscription_end_date")
+  stripeCustomerId     String?   @map("stripe_customer_id") @db.VarChar(100)
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  lastLoginAt          DateTime? @map("last_login_at")
+  deletedAt            DateTime? @map("deleted_at")
+
+  refreshTokens        RefreshToken[]
+  monitors             Monitor[]
+  notifications        Notification[]
+  bills                Bill[]
+  subscriptions        Subscription[]
+
+  @@index([email])
+  @@index([stripeCustomerId])
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  tokenHash  String   @unique @map("token_hash")
+  deviceInfo Json?    @map("device_info")
+  expiresAt  DateTime @map("expires_at")
+  revoked    Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("refresh_tokens")
+}
+
+model Monitor {
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
+  name               String    @db.VarChar(255)
+  url                String
+  selectorType       String    @map("selector_type") @db.VarChar(20)
+  selectorValue      String    @map("selector_value")
+  checkInterval      Int       @map("check_interval")
+  status             String    @default("active") @db.VarChar(20)
+  lastCheckedAt      DateTime? @map("last_checked_at")
+  lastChangedAt      DateTime? @map("last_changed_at")
+  lastValue          String?   @map("last_value")
+  errorCount         Int       @default(0) @map("error_count")
+  successCount       Int       @default(0) @map("success_count")
+  notificationChannels Json    @default("[\"push\", \"email\"]") @map("notification_channels")
+  
+  requiresAuth       Boolean   @default(false) @map("requires_auth")
+  authCredentials    Bytes?    @map("auth_credentials")
+  useProxy           Boolean   @default(true) @map("use_proxy")
+  proxyType          String?   @map("proxy_type") @db.VarChar(20)
+  waitForSelector    String?   @map("wait_for_selector") @db.VarChar(255)
+  waitForTimeout     Int       @default(30000) @map("wait_for_timeout")
+  javascriptEnabled  Boolean   @default(true) @map("javascript_enabled")
+  screenshotRegion   Json?     @map("screenshot_region")
+  comparisonMode     String    @default("exact") @map("comparison_mode") @db.VarChar(20)
+  ignoreCase         Boolean   @default(false) @map("ignore_case")
+  ignoreWhitespace   Boolean   @default(false) @map("ignore_whitespace")
+  customHeaders      Json?     @map("custom_headers")
+  
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  deletedAt          DateTime? @map("deleted_at")
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs         MonitorLog[]
+  notifications Notification[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([lastCheckedAt, checkInterval])
+  @@map("monitors")
+}
+
+model MonitorLog {
+  id               BigInt    @id @default(autoincrement())
+  monitorId        String    @map("monitor_id")
+  timestamp        DateTime  @default(now())
+  status           String    @db.VarChar(20)
+  executionTimeMs  Int?      @map("execution_time_ms")
+  valueBefore      String?   @map("value_before")
+  valueAfter       String?   @map("value_after")
+  changed          Boolean   @default(false)
+  errorMessage     String?   @map("error_message")
+  proxyUsed        String?   @map("proxy_used") @db.VarChar(100)
+  responseCode     Int?      @map("response_code")
+  screenshotUrl    String?   @map("screenshot_url")
+
+  monitor Monitor @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, timestamp(sort: Desc)])
+  @@index([monitorId, changed, timestamp(sort: Desc)])
+  @@map("monitor_logs")
+}
+
+model Notification {
+  id             String    @id @default(uuid())
+  userId         String    @map("user_id")
+  monitorId      String?   @map("monitor_id")
+  subscriptionId String?   @map("subscription_id")
+  type           String    @db.VarChar(50)
+  title          String    @db.VarChar(255)
+  body           String
+  data           Json?
+  channels       Json      @map("channels")
+  deliveryStatus Json      @default("{}") @map("delivery_status")
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  monitor      Monitor?      @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model Bill {
+  id                   String    @id @default(uuid())
+  userId               String    @map("user_id")
+  fileName             String    @map("file_name") @db.VarChar(255)
+  fileUrl              String    @map("file_url")
+  fileType             String    @map("file_type") @db.VarChar(20)
+  fileSizeBytes        Int       @map("file_size_bytes")
+  uploadDate           DateTime  @default(now()) @map("upload_date")
+  
+  ocrText              String?   @map("ocr_text")
+  ocrConfidence        Decimal?  @map("ocr_confidence") @db.Decimal(5, 4)
+  ocrStatus            String    @default("pending") @map("ocr_status") @db.VarChar(20)
+  
+  providerName         String?   @map("provider_name") @db.VarChar(255)
+  accountNumber        String?   @map("account_number") @db.VarChar(100)
+  billDate             DateTime? @map("bill_date") @db.Date
+  dueDate              DateTime? @map("due_date") @db.Date
+  totalAmount          Decimal?  @map("total_amount") @db.Decimal(10, 2)
+  currency             String    @default("USD") @db.VarChar(3)
+  lineItems            Json?     @map("line_items")
+  fees                 Json?
+  
+  aiExtractionStatus   String    @default("pending") @map("ai_extraction_status") @db.VarChar(20)
+  aiConfidence         Decimal?  @map("ai_confidence") @db.Decimal(5, 4)
+  aiRawResponse        Json?     @map("ai_raw_response")
+  
+  marketPercentile     Int?      @map("market_percentile")
+  estimatedOverpayment Decimal?  @map("estimated_overpayment") @db.Decimal(10, 2)
+  cheaperAlternatives  Json?     @map("cheaper_alternatives")
+  
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  deletedAt            DateTime? @map("deleted_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@index([userId, billDate(sort: Desc)])
+  @@index([providerName])
+  @@map("bills")
+}
+
+model Subscription {
+  id                      String    @id @default(uuid())
+  userId                  String    @map("user_id")
+  name                    String    @db.VarChar(255)
+  provider                String?   @db.VarChar(255)
+  category                String?   @db.VarChar(50)
+  amount                  Decimal   @db.Decimal(10, 2)
+  currency                String    @default("USD") @db.VarChar(3)
+  billingFrequency        String    @map("billing_frequency") @db.VarChar(20)
+  startDate               DateTime  @map("start_date") @db.Date
+  nextRenewalDate         DateTime  @map("next_renewal_date") @db.Date
+  status                  String    @default("active") @db.VarChar(20)
+  
+  detectionSource         String?   @map("detection_source") @db.VarChar(50)
+  linkedBillId            String?   @map("linked_bill_id")
+  confidenceScore         Decimal?  @map("confidence_score") @db.Decimal(5, 4)
+  
+  renewalAlert7Days       Boolean   @default(true) @map("renewal_alert_7_days")
+  renewalAlert3Days       Boolean   @default(true) @map("renewal_alert_3_days")
+  renewalAlert1Day        Boolean   @default(true) @map("renewal_alert_1_day")
+  lastAlertedAt           DateTime? @map("last_alerted_at")
+  
+  cancellationDifficulty  String?   @map("cancellation_difficulty") @db.VarChar(20)
+  cancellationInstructions String?  @map("cancellation_instructions")
+  userNotes               String?   @map("user_notes")
+  
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+  deletedAt               DateTime? @map("deleted_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedBill    Bill?          @relation(fields: [linkedBillId], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([userId])
+  @@index([nextRenewalDate, status])
+  @@index([userId, status])
+  @@map("subscriptions")
+}
+

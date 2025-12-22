@@ -23,7 +23,7 @@
                 <a href="#" class="nav-item" data-view="subscriptions">
                     <span class="icon">■</span> Subscriptions
                 </a>
-                <a href="#" class="nav-item">
+                <a href="#" class="nav-item" data-view="analytics">
                     <span class="icon">■</span> Analytics
                 </a>
                 <a href="#" class="nav-item">
@@ -46,6 +46,10 @@
                     <h2 id="view-title">Dashboard Overview</h2>
                 </div>
                 <div class="header-right">
+                    <label class="theme-switch">
+                        <input type="checkbox" id="theme-toggle">
+                        <span class="theme-slider"></span>
+                    </label>
                     <button class="btn-primary">+ Add Subscription</button>
                     <div class="user-avatar">JD</div>
                 </div>
@@ -154,6 +158,158 @@
                         <div class="legend-item">
                             <span class="legend-dot other"></span>
                             <span>Other</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view">
+                <div class="analytics-overview">
+                    <div class="analytics-stats">
+                        <div class="analytics-stat-card">
+                            <div class="stat-icon">$</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Monthly Spending</p>
+                                <h3 class="stat-value" id="analytics-monthly">$0.00</h3>
+                                <span class="stat-trend">Per month</span>
+                            </div>
+                        </div>
+                        <div class="analytics-stat-card">
+                            <div class="stat-icon">●</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Total Subscriptions</p>
+                                <h3 class="stat-value" id="analytics-count">0</h3>
+                                <span class="stat-trend">Active services</span>
+                            </div>
+                        </div>
+                        <div class="analytics-stat-card">
+                            <div class="stat-icon">↗</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Yearly Projection</p>
+                                <h3 class="stat-value" id="analytics-yearly">$0.00</h3>
+                                <span class="stat-trend">Per year</span>
+                            </div>
+                        </div>
+                        <div class="analytics-stat-card">
+                            <div class="stat-icon">○</div>
+                            <div class="stat-content">
+                                <p class="stat-label">Average Cost</p>
+                                <h3 class="stat-value" id="analytics-average">$0.00</h3>
+                                <span class="stat-trend">Per service</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analytics-charts">
+                        <div class="analytics-chart-card">
+                            <h3>Spending by Category</h3>
+                            <div class="chart-container">
+                                <canvas id="category-chart"></canvas>
+                            </div>
+                            <div id="category-legend" class="chart-legend"></div>
+                        </div>
+
+                        <div class="analytics-chart-card">
+                            <h3>Monthly Breakdown</h3>
+                            <div id="monthly-breakdown" class="breakdown-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="month-comparison">
+                        <div class="comparison-header">
+                            <h3>Month-to-Month Comparison</h3>
+                            <div class="comparison-selectors">
+                                <div class="period-selector">
+                                    <label>Current Period (newer):</label>
+                                    <select id="period1-month" class="period-select">
+                                        <option value="0">January</option>
+                                        <option value="1">February</option>
+                                        <option value="2">March</option>
+                                        <option value="3">April</option>
+                                        <option value="4">May</option>
+                                        <option value="5">June</option>
+                                        <option value="6">July</option>
+                                        <option value="7">August</option>
+                                        <option value="8">September</option>
+                                        <option value="9">October</option>
+                                        <option value="10">November</option>
+                                        <option value="11" selected>December</option>
+                                    </select>
+                                    <select id="period1-year" class="period-select">
+                                        <option value="2023">2023</option>
+                                        <option value="2024">2024</option>
+                                        <option value="2025" selected>2025</option>
+                                        <option value="2026">2026</option>
+                                    </select>
+                                </div>
+                                <span class="period-vs">vs</span>
+                                <div class="period-selector">
+                                    <label>Previous Period (older):</label>
+                                    <select id="period2-month" class="period-select">
+                                        <option value="0">January</option>
+                                        <option value="1">February</option>
+                                        <option value="2">March</option>
+                                        <option value="3">April</option>
+                                        <option value="4">May</option>
+                                        <option value="5">June</option>
+                                        <option value="6">July</option>
+                                        <option value="7">August</option>
+                                        <option value="8">September</option>
+                                        <option value="9">October</option>
+                                        <option value="10" selected>November</option>
+                                        <option value="11">December</option>
+                                    </select>
+                                    <select id="period2-year" class="period-select">
+                                        <option value="2023">2023</option>
+                                        <option value="2024">2024</option>
+                                        <option value="2025" selected>2025</option>
+                                        <option value="2026">2026</option>
+                                    </select>
+                                </div>
+                                <button class="btn-primary" id="compare-btn">Compare</button>
+                            </div>
+                        </div>
+                        
+                        <div class="comparison-summary">
+                            <div class="comparison-card">
+                                <div class="comparison-label">Current (Newer)</div>
+                                <div class="comparison-value" id="comparison-current">$0.00</div>
+                                <div class="comparison-period-name" id="comparison-period1-name">December 2025</div>
+                            </div>
+                            <div class="comparison-card">
+                                <div class="comparison-label">Previous (Older)</div>
+                                <div class="comparison-value" id="comparison-previous">$0.00</div>
+                                <div class="comparison-period-name" id="comparison-period2-name">November 2025</div>
+                            </div>
+                            <div class="comparison-card highlight">
+                                <div class="comparison-label">Change</div>
+                                <div class="comparison-value" id="comparison-change">
+                                    <span class="change-amount">$0.00</span>
+                                    <span class="change-percent">(0%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subscription-changes" id="subscription-changes">
+                            <!-- Subscription change details will be inserted here -->
+                        </div>
+
+                        <div class="category-comparisons" id="category-comparisons">
+                            <!-- Category comparisons will be inserted here -->
+                        </div>
+                    </div>
+
+                    <div class="analytics-insights">
+                        <h3>Insights & Recommendations</h3>
+                        <div id="insights-list" class="insights-container">
+                            <div class="insight-card">
+                                <div class="insight-icon">💡</div>
+                                <div class="insight-content">
+                                    <h4>No subscriptions yet</h4>
+                                    <p>Add subscriptions to see personalized insights and recommendations.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -343,6 +499,53 @@
             </div>
             <div class="modal-body" id="modal-body">
                 <!-- Payment details will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding/editing subscription -->
+    <div id="subscription-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="subscription-modal-title">Add Subscription</h3>
+                <button class="modal-close" id="close-subscription-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="subscription-form">
+                    <div class="form-group">
+                        <label for="subscription-name">Service Name</label>
+                        <input type="text" id="subscription-name" required placeholder="e.g., Netflix Premium">
+                    </div>
+                    <div class="form-group">
+                        <label for="subscription-amount">Amount</label>
+                        <input type="number" id="subscription-amount" step="0.01" min="0" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label for="subscription-category">Category</label>
+                        <select id="subscription-category" required>
+                            <option value="entertainment">Entertainment</option>
+                            <option value="home">Home Services</option>
+                            <option value="utilities">Utilities</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subscription-date">Next Payment Date</label>
+                        <input type="date" id="subscription-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subscription-frequency">Frequency</label>
+                        <select id="subscription-frequency" required>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="cancel-subscription-form">Cancel</button>
+                        <button type="submit" class="btn-primary">Save Subscription</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
